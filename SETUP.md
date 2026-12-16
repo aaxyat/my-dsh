@@ -26,7 +26,7 @@ Replicate this DeepSeek Harness setup on a fresh macOS machine.
 - DeepSeek Harness Desktop `0.3.0-rc.2` installed at `/Applications/DeepSeek Harness.app` (or set `DSH_APP`).
 - `python3`, `git`, Node.js and `pnpm` available on `PATH`. If pnpm is elsewhere, set `DSHCTL_PNPM` to its command.
 - Network access to GitHub (skill pack clones) and the npm registry on first apply.
-- Git credentials for GitHub if the fresh history has not yet been published there.
+- Git credentials for GitHub (only needed when pushing changes back to the repository).
 
 ## 3. Steps
 
@@ -41,7 +41,7 @@ git clone https://github.com/aaxyat/my-dsh.git ~/Documents/Projects/my-dsh
 cd ~/Documents/Projects/my-dsh
 ```
 
-If the fresh bootstrap commit is only local on the originating machine, transfer/publish that commit first (see `HANDOFF.md`); cloning GitHub before a force-push returns the older 0.2.2-era snapshot.
+The fresh `main` branch is published on GitHub. The previous 0.2.2-era history was intentionally replaced and is not part of the current repository.
 
 ### 3.3 Provision the helper workspace
 

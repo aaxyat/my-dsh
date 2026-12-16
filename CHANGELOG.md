@@ -19,4 +19,4 @@ All notable user-visible changes to this personal harness configuration reposito
 
 ### Removed
 
-- The previous snapshot's personal bundles (`btw`, `pinned-workspaces`, MCP configuration bundles), external MCP servers and 0.2.2-era instructions were not carried into this fresh repo because they are not present in the live `0.3.0-rc.2` profiles. The old snapshot remains only in the previous GitHub history on `origin` until the owner decides whether to replace it.
+- The previous snapshot's personal bundles (`btw`, `pinned-workspaces`, MCP configuration bundles), external MCP servers and 0.2.2-era instructions were not carried into this fresh repo because they are not present in the live `0.3.0-rc.2` profiles. The previous snapshot's GitHub `main` was intentionally replaced with this fresh history on 2026-12-16 with the owner's approval.

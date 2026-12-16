@@ -6,9 +6,9 @@ Living handoff for this repository. Read this first; update it last when the rep
 
 | Field | Value |
 |---|---|
-| Status | Freshly bootstrapped from the live machine, validated, committed locally; fresh history not yet pushed |
+| Status | Freshly bootstrapped from the live machine, validated, documented and published to GitHub |
 | As of | 2026-12-16 (Asia/Katmandu) |
-| Repository | local `main`, no remote configured; previous history remains at `github.com/aaxyat/my-dsh` (public) |
+| Repository | local `main` tracking `origin/main` at `github.com/aaxyat/my-dsh` (public) |
 | DSH desktop | `0.3.0-rc.2` (darwin / arm64) |
 | Profiles captured | `desktop` (primary), `web` (shipped default, no extra deps) |
 | Third-party npm plugins | `dsh-compaction-manager@0.4.0`, `dsh-free-search@1.2.2`, `dsh-opencode-go@0.6.3` (desktop) |
@@ -43,26 +43,23 @@ Living handoff for this repository. Read this first; update it last when the rep
 | 5 | Third-party skill packs never vendored; clones live under `~/Documents/Agents/tools/skill-packs` and only selected links managed | Preserves upstream licenses/history, avoids touching OMP-owned skills. |
 | 6 | Extra utility `dsh-set-9router-key.py` archived, not provisioned | Not part of the 10-helper workspace contract, lacks shebang, is unreferenced by captured profile, and writes an older block-style `refs:` shape while live store uses inline `refs: {OPENCODE_API_KEY: ...}`. |
 | 7 | Archived old global rules as reference only | Live has no symlinks; banner added and paths updated to `~/Documents/Agents`; not deployed by `apply`. |
-| 8 | Repo kept local-only after reset | User chose to preserve GitHub as backup for the wipe. Publishing fresh history needs a separate force-push/history-replacement confirmation. |
+| 8 | Fresh history replaces the old GitHub `main` | The reset was local-only at first to preserve the GitHub backup. The owner then approved creating docs and pushing to GitHub; the fresh root history replaced the old 0.2.2-era `main` after a final clean check. |
 
 ## Open questions
 
-1. **Publishing the fresh history.** GitHub `aaxyat/my-dsh` still holds the old 0.2.2-era snapshot at `71cda5e`. The new local `main` has no remote. Decide whether to replace the remote with this fresh history (force-push/history rewrite requires explicit confirmation) or keep the old snapshot published and use a different branch/repo.
-2. **Legacy global rules.** Decide whether to modernize and deploy `harness/instructions/AGENTS.md` + `RULES.md` again, or leave them as archived reference only.
-3. **Shared OMP skills.** 136 symlinks + other shared entries in `~/.agents/skills` point into `~/.local/share/agent-tools/skill-packs/omp` and predate this repo. Decide whether to capture their provenance in a separate managed pack later; this repo leaves them untouched.
-4. **Nonstandard router-key helper.** Archived at `agents/extras/dsh-set-9router-key.py`; if still needed, update it to the current inline credential format and add a shebang before using.
-5. **Workspace README issues.** `agents/README.md` is captured verbatim from live. It recommends `export PATH="~/Documents/Agents/bin:$PATH"` (tilde inside double quotes does not expand in POSIX shells) and refers to this directory as the source of truth; live PATH was already wired by another mechanism. Consider cleaning up both repo and live via `provision_agents.py --force`.
+1. **Legacy global rules.** Decide whether to modernize and deploy `harness/instructions/AGENTS.md` + `RULES.md` again, or leave them as archived reference only.
+2. **Shared OMP skills.** 136 symlinks + other shared entries in `~/.agents/skills` point into `~/.local/share/agent-tools/skill-packs/omp` and predate this repo. Decide whether to capture their provenance in a separate managed pack later; this repo leaves them untouched.
+3. **Nonstandard router-key helper.** Archived at `agents/extras/dsh-set-9router-key.py`; if still needed, update it to the current inline credential format and add a shebang before using.
+4. **Workspace README issues.** `agents/README.md` is captured verbatim from live. It recommends `export PATH="~/Documents/Agents/bin:$PATH"` (tilde inside double quotes does not expand in POSIX shells) and refers to this directory as the source of truth; live PATH was already wired by another mechanism. Consider cleaning up both repo and live via `provision_agents.py --force`.
 
 ## Next actions
 
-1. Review the initial commit (`git show --stat`) and decide on Open question 1 (publishing fresh history).
-2. After any later settings/plugin change in the DSH app, run `./bin/dsh capture`, inspect `git diff`, run `./bin/dsh check`, commit.
-3. Restart DSH once if desired to confirm the three linked personal skills still load from their new symlink paths; `skills status` and live skill catalog already resolve them.
-4. If modernizing, fix the workspace README wording/link issues and the archived router-key helper, then re-provision/test.
+1. After any later settings/plugin change in the DSH app, run `./bin/dsh capture`, inspect `git diff`, run `./bin/dsh check`, commit and push.
+2. Restart DSH once if desired to confirm the three linked personal skills still load from their new symlink paths; `skills status` and live skill catalog already resolve them.
+3. If modernizing, fix the workspace README wording/link issues and the archived router-key helper, then re-provision/test.
 
 ## Known gaps
 
-- Repository `main` has no remote; GitHub still has old snapshot until owner approves publishing.
 - Live `~/Documents/Agents/bin` contains 11 files but `state/provision.json` records only the 10 standard helpers (created before the extra script was added). `provision_agents.py --dry-run` reports no conflict because it only tracks `agents/bin`.
 - `agents/README.md` captured from live has the tilde-quoting PATH caveat and stale wording noted above.
 - `docs/host-readiness.md` lists 5 host-level `preflight` warnings (SSH multiplexing for newton, gitleaks absent, global hooks unset, retention LaunchAgent missing, unlocked `~/.omp/agent/AGENTS.md`); these are outside DSH repo management.
@@ -77,3 +74,4 @@ Living handoff for this repository. Read this first; update it last when the rep
 |---|---|---|
 | 2026-12-16 | Reset (earlier turn) | Removed all 156 tracked files and local history, initialized empty `main`, left GitHub snapshot `71cda5e` and live setup intact. |
 | 2026-12-16 | Fresh bootstrap | Inventoried live DSH 0.3.0-rc.2, captured desktop + web profiles, 3 npm plugin pins + lockfile, 3 personal skills, 3 pinned skill packs, 10-helper workspace + archived extra utility, refreshed docs/manifest/inventory. Linked personal skills live after backup. Tested clean apply in temp HOME. Committed locally; remote untouched. |
+| 2026-12-16 | Publish fresh history | Updated docs for the published state after owner approval, re-ran validation, added `origin`, and replaced GitHub `main` with the fresh history using an explicit force-with-lease. |
