@@ -1,0 +1,47 @@
+# --- Secrets and credentials (never commit) ---
+.env
+.env.*
+!.env.example
+**/secrets/
+**/.credentials.yaml
+**/credentials.json
+**/credentials.yaml
+*.pem
+*.key
+*.p12
+*.pfx
+*.local.md
+AGENTS.local.md
+CLAUDE.local.md
+
+# --- DSH / Node state that must not be versioned ---
+node_modules/
+**/node_modules/
+**/cordis.yml
+**/.plugin-manager/
+**/pnpm-lock.yaml
+!harness/profile/**/pnpm-lock.yaml
+!harness/profile/**/pnpm-workspace.yaml
+**/compatibility.json
+
+# --- Generated machine-local data ---
+machine/local/
+*.ndjson
+
+# --- OS and editor noise ---
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.idea/
+.vscode/
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# --- Logs and temporary output ---
+*.log
+tmp/

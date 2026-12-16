@@ -1,0 +1,121 @@
+# Desktop profile patch — third-party provider only (9Router / Vibe), no DeepSeek login.
+- id: llm-pi-ai
+  name: "@deepseek-ai/dsh-llm-pi-ai"
+  config:
+    providers: {}
+- id: agent-default-model
+  name: "@deepseek-ai/dsh-agent-default-model"
+  config:
+    provider: dsh-opencode-go
+    model: deepseek-v4.1-flash
+    reasoningEffort: max
+- id: ui-settings-account
+  name: "@deepseek-ai/dsh-client-ui-settings-account"
+  config:
+    version: 1
+    step: done
+    purpose: null
+    process: standard
+    completion: api-key
+    usage: detailed
+    developerTools: true
+- id: session-log-deepseek
+  name: "@deepseek-ai/dsh-session-log-deepseek"
+  config:
+    enabled: false
+- id: permission
+  name: "@deepseek-ai/dsh-permission-presets"
+  config:
+    presets:
+      read-only:
+        sandbox: read-only
+        approval: ask
+      workspace-write:
+        sandbox: workspace-write
+        approval: ask
+      danger-full-access:
+        sandbox: danger-full-access
+        approval: never
+    defaultPreset: danger-full-access
+- id: ui-conversation
+  name: "@deepseek-ai/dsh-client-ui-conversation"
+  config:
+    busyEnter: steer
+- id: ui-cua
+  name: "@deepseek-ai/dsh-cua"
+  config:
+    enabled: true
+    blockSystemInput: false
+- id: plugin-market
+  name: "@deepseek-ai/dsh-plugin-market"
+  config:
+    indexes:
+      - https://cdn.jsdelivr.net/npm/dsh-plugin-catalog/index.json
+- id: web-search-free
+  name: dsh-free-search
+  config:
+    disabledEngines: []
+    bingMarket: zh-CN
+    provider: auto
+- id: opencode-go
+  name: dsh-opencode-go
+  config:
+    freeEnabled: true
+    sidebarEntry: true
+    usageDisplay: always
+    showSidebarQuota: true
+    sidebarQuotaStyle: compact
+    usagePillStyle: badge
+    appearanceTheme: native
+    accounts:
+      - id: legacy:OPENCODE_API_KEY
+        name: Main
+        apiKeyEnv: OPENCODE_API_KEY
+- id: compaction-manager
+  name: dsh-compaction-manager
+  config:
+    pipeline:
+      - id: reloadable
+        method: omit-output
+        enabled: true
+        options:
+          tools:
+            - read
+            - read_image
+            - skill
+            - web_fetch
+          minChars: 200
+      - id: delegated
+        method: omit-output
+        enabled: true
+        options:
+          tools:
+            - subagent
+            - subagent_fork
+            - job_output
+            - workflow
+            - send_message
+          minChars: 4096
+      - id: other
+        method: omit-output
+        enabled: true
+        options:
+          excludeTools:
+            - ask_user_question
+            - todo_write
+            - restore_context
+            - read
+            - read_image
+            - skill
+            - web_fetch
+            - subagent
+            - subagent_fork
+            - job_output
+            - workflow
+            - send_message
+          minChars: 1024
+          minWords: 128
+      - id: trim
+        method: trim-head-tail
+        enabled: true
+        options: {}

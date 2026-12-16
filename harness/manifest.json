@@ -1,0 +1,159 @@
+{
+  "version": 1,
+  "description": "Machine-readable inventory of the DeepSeek Harness setup captured in this repository. bin/dsh reads this file for capture, apply, check and doctor.",
+  "homes": {
+    "dsh": "~/.dsh",
+    "agents": "~/.agents"
+  },
+  "primaryProfile": "desktop",
+  "artifacts": [
+    {
+      "id": "profile-desktop-cordis-patch",
+      "kind": "profile",
+      "profile": "desktop",
+      "source": "harness/profile/desktop/cordis.patch.yml",
+      "target": "~/.dsh/profiles/desktop/cordis.patch.yml",
+      "mode": "copy",
+      "authority": "repo",
+      "notes": "Desktop patch layer: provider/model, permissions, CUA, plugin market, search, OpenCode Go and compaction settings."
+    },
+    {
+      "id": "profile-desktop-package-json",
+      "kind": "profile",
+      "profile": "desktop",
+      "source": "harness/profile/desktop/package.json",
+      "target": "~/.dsh/profiles/desktop/package.json",
+      "mode": "copy",
+      "authority": "repo",
+      "notes": "Bundle order in dsh.profile.bundles plus exact npm plugin versions."
+    },
+    {
+      "id": "profile-desktop-pnpm-workspace",
+      "kind": "profile",
+      "profile": "desktop",
+      "source": "harness/profile/desktop/pnpm-workspace.yaml",
+      "target": "~/.dsh/profiles/desktop/pnpm-workspace.yaml",
+      "mode": "copy",
+      "authority": "repo",
+      "notes": "pnpm settings for the desktop profile (hoisted linker, no auto peer installs)."
+    },
+    {
+      "id": "profile-desktop-pnpm-lock",
+      "kind": "profile",
+      "profile": "desktop",
+      "source": "harness/profile/desktop/pnpm-lock.yaml",
+      "target": "~/.dsh/profiles/desktop/pnpm-lock.yaml",
+      "mode": "copy",
+      "authority": "repo",
+      "notes": "Lockfile pinning the exact transitive dependency tree installed for the desktop profile."
+    },
+    {
+      "id": "profile-web-cordis-patch",
+      "kind": "profile",
+      "profile": "web",
+      "source": "harness/profile/web/cordis.patch.yml",
+      "target": "~/.dsh/profiles/web/cordis.patch.yml",
+      "mode": "copy",
+      "authority": "repo",
+      "notes": "Web profile patch layer; currently the shipped empty default."
+    },
+    {
+      "id": "profile-web-package-json",
+      "kind": "profile",
+      "profile": "web",
+      "source": "harness/profile/web/package.json",
+      "target": "~/.dsh/profiles/web/package.json",
+      "mode": "copy",
+      "authority": "repo",
+      "notes": "Web profile bundle selection; no extra dependencies installed."
+    },
+    {
+      "id": "profile-web-pnpm-workspace",
+      "kind": "profile",
+      "profile": "web",
+      "source": "harness/profile/web/pnpm-workspace.yaml",
+      "target": "~/.dsh/profiles/web/pnpm-workspace.yaml",
+      "mode": "copy",
+      "authority": "repo",
+      "notes": "pnpm settings for the web profile."
+    },
+    {
+      "id": "skills-personal",
+      "kind": "skills",
+      "source": "harness/skills",
+      "target": "~/.agents/skills",
+      "mode": "symlink-tree",
+      "authority": "repo",
+      "notes": "Personal skill directories (each contains SKILL.md) are symlinked individually into ~/.agents/skills. README.md and packs.json are not skills and are skipped. Packs sync never replaces links owned by another source; --force backs up conflicting real directories."
+    },
+    {
+      "id": "skill-packs",
+      "kind": "skill-packs",
+      "source": "harness/skills/packs.json",
+      "target": "~/.agents/skills",
+      "mode": "packs",
+      "authority": "upstream",
+      "notes": "Pinned third-party skill packs. Source is never vendored: skills sync clones each pack at its pinned commit into <agent workspace>/tools/skill-packs and links only selected skills into ~/.agents/skills."
+    }
+  ],
+  "plugins": [
+    {
+      "id": "dsh-compaction-manager",
+      "package": "dsh-compaction-manager",
+      "version": "0.4.0",
+      "install": "npm",
+      "profile": "desktop",
+      "enabled": true,
+      "license": "MIT",
+      "upstream": "https://github.com/RickT34/dsh-compaction-manager",
+      "summary": "Model-free tool-output compaction pipeline and restore_context"
+    },
+    {
+      "id": "dsh-free-search",
+      "package": "dsh-free-search",
+      "version": "1.2.2",
+      "install": "npm",
+      "profile": "desktop",
+      "enabled": true,
+      "license": "MIT",
+      "upstream": "https://github.com/DDDMUC/dsh-free-search",
+      "summary": "Keyless multi-engine web search, research, fetch and search tools"
+    },
+    {
+      "id": "dsh-opencode-go",
+      "package": "dsh-opencode-go",
+      "version": "0.6.3",
+      "install": "npm",
+      "profile": "desktop",
+      "enabled": true,
+      "license": "MIT",
+      "upstream": "https://github.com/Duskriver/dsh-opencode-go",
+      "summary": "OpenCode Go model provider, accounts, quota and settings UI"
+    }
+  ],
+  "mcp": {
+    "source": "harness/mcp/servers.yaml",
+    "notes": "Inventory of MCP servers. Currently none: the live profiles install no MCP client rows."
+  },
+  "agentWorkspace": {
+    "source": "agents",
+    "target": "~/Documents/Agents",
+    "provisionedBy": "tools/provision_agents.py",
+    "notes": "Durable machine-level helper workspace. Not deployed by bin/dsh apply; provision explicitly with tools/provision_agents.py, which installs the 10 standard helpers in agents/bin plus agents/README.md. The extra live utility agents/bin/dsh-set-9router-key.py is archived at agents/extras/ for reference only because it is not part of the provisioned helper set. Machine data under data/, tmp/, logs/ and tools/ is intentionally not captured."
+  },
+  "excluded": [
+    "~/.dsh/.credentials.yaml",
+    "~/.dsh/sessions/",
+    "~/.dsh/storages/",
+    "~/.dsh/cache/",
+    "~/.dsh/.anonymous-user-id",
+    "~/.dsh/profiles/*/node_modules/",
+    "~/.dsh/profiles/*/cordis.yml",
+    "~/.dsh/profiles/*/.plugin-manager/",
+    "~/Documents/Agents/data/",
+    "~/Documents/Agents/logs/",
+    "~/Documents/Agents/state/",
+    "~/Documents/Agents/tmp/",
+    "~/Documents/Agents/tools/"
+  ]
+}

@@ -1,0 +1,208 @@
+#!/usr/bin/env python3
+"""Structural checks for the ~/Documents/Agents workspace. Exit 1 on FAIL."""
+
+import os
+import re
+import shutil
+import socket
+import stat
+import subprocess
+import sys
+from pathlib import Path
+
+WORKSPACE = Path(os.path.expanduser("~/Documents/Agents"))
+BIN = WORKSPACE / "bin"
+AGENTS_HOME = Path.home() / ".agents"
+HELPERS = [
+    "preflight", "manifest", "rm", "gate-rm", "undo-rm", "git-snapshot",
+    "ssh-probe", "ssh-verify", "sshd-apply", "retention",
+]
+
+fails = []
+warns = []
+
+
+def ok(message):
+    print(f"  OK    {message}")
+
+
+def warn(message):
+    warns.append(message)
+    print(f"  WARN  {message}")
+
+
+def fail(message):
+    fails.append(message)
+    print(f"  FAIL  {message}")
+
+
+def immutable(path):
+    try:
+        result = subprocess.run(["stat", "-f", "%f", str(path)],
+                                capture_output=True, text=True, check=False)
+        if result.returncode != 0:
+            return None
+        return bool(int(result.stdout.strip(), 0) & 0x2)
+    except (OSError, ValueError):
+        return None
+
+
+def mode(path):
+    try:
+        return stat.S_IMODE(os.stat(path).st_mode)
+    except OSError:
+        return None
+
+
+print("agent preflight")
+print(f"  workspace: {WORKSPACE}")
+
+print("\nlayout")
+required = [WORKSPACE, BIN, WORKSPACE / "data", WORKSPACE / "data" / ".trash",
+            WORKSPACE / "state", WORKSPACE / "state" / "locks",
+            WORKSPACE / "logs", WORKSPACE / "tmp"]
+for path in required:
+    if not path.is_dir():
+        fail(f"missing directory: {path}")
+    elif mode(path) != 0o700:
+        fail(f"{path} is {oct(mode(path))}, expected 0700")
+if not fails:
+    ok("all directories present with 0700")
+
+print("\nhelpers")
+missing = [name for name in HELPERS if not (BIN / name).is_file()]
+not_executable = [name for name in HELPERS if (BIN / name).is_file() and not os.access(BIN / name, os.X_OK)]
+if missing:
+    fail("missing helper(s): " + ", ".join(missing))
+if not_executable:
+    fail("not executable: " + ", ".join(not_executable))
+if not missing and not not_executable:
+    ok(f"{len(HELPERS)} helpers present and executable")
+
+if immutable(BIN) is not True:
+    fail(f"{BIN} is not locked with chflags uchg")
+else:
+    unlocked = [name for name in HELPERS if (BIN / name).is_file() and immutable(BIN / name) is not True]
+    if unlocked:
+        fail("helper(s) not locked: " + ", ".join(unlocked))
+    else:
+        ok("bin/ and every helper are chflags-locked")
+
+path_entries = os.environ.get("PATH", "").split(os.pathsep)
+if str(BIN) in path_entries:
+    ok("bin/ is on PATH")
+else:
+    warn("bin/ is not on PATH; call helpers absolutely or add it in your shell profile")
+
+print("\nhost integration")
+python = shutil.which("python3")
+if python:
+    ok(f"python3: {python}")
+else:
+    fail("python3 not on PATH; helpers cannot run")
+
+config = Path.home() / ".ssh" / "config"
+config_text = config.read_text(encoding="utf-8", errors="replace") if config.is_file() else ""
+if not config_text:
+    warn("~/.ssh/config is missing; remote-host rules cannot be exercised")
+else:
+    for host in ("newton", "mediaserver"):
+        try:
+            addresses = sorted({entry[4][0] for entry in
+                                socket.getaddrinfo(host, 22, proto=socket.IPPROTO_TCP)})
+        except OSError:
+            addresses = []
+        if addresses:
+            ok(f"tailnet MagicDNS resolves {host} ({', '.join(addresses)})")
+        else:
+            warn(f"cannot resolve {host}; check Tailscale MagicDNS or the tailnet connection")
+        try:
+            trusted = subprocess.run(["ssh-keygen", "-F", host],
+                                     capture_output=True, text=True, check=False)
+            if trusted.returncode != 0:
+                warn(f"{host} host key is not in known_hosts; verify its fingerprint before connecting")
+        except OSError:
+            warn("ssh-keygen is unavailable; cannot check known_hosts")
+    def effective(host, key):
+        try:
+            result = subprocess.run(["ssh", "-G", host],
+                                    capture_output=True, text=True, check=False)
+        except OSError:
+            return ""
+        for line in result.stdout.splitlines():
+            if line.lower().startswith(key + " "):
+                return line.split(None, 1)[1].strip()
+        return ""
+
+    newton_master = effective("newton", "controlmaster")
+    newton_persist = effective("newton", "controlpersist")
+    media_master = effective("mediaserver", "controlmaster")
+    if newton_master in ("auto", "yes") and newton_persist not in ("", "no", "0"):
+        ok(f"newton multiplexing: {newton_master}, persist {newton_persist}")
+    else:
+        warn(f"newton multiplexing not configured (master={newton_master!r}, persist={newton_persist!r})")
+    if media_master in ("no", "false"):
+        ok("mediaserver multiplexing is disabled")
+    else:
+        warn(f"mediaserver multiplexing is not disabled (master={media_master!r})")
+
+expected_sock = str(Path.home() / ".bitwarden-ssh-agent.sock")
+identity_agent = False
+if config.is_file():
+    for line in config.read_text(encoding="utf-8", errors="replace").splitlines():
+        if re.match(r"(?i)^\s*IdentityAgent\s+", line) and "bitwarden" in line:
+            identity_agent = True
+            break
+if identity_agent:
+    ok("Bitwarden SSH agent configured via ~/.ssh/config IdentityAgent")
+elif os.environ.get("SSH_AUTH_SOCK") == expected_sock:
+    ok("SSH_AUTH_SOCK points at the Bitwarden agent")
+else:
+    warn(f"Bitwarden agent not configured: SSH_AUTH_SOCK is {os.environ.get('SSH_AUTH_SOCK', '<unset>')} and no IdentityAgent")
+
+if shutil.which("gitleaks"):
+    ok("gitleaks is installed")
+else:
+    warn("gitleaks is missing; the pre-commit secret scan cannot run")
+
+hooks = subprocess.run(["git", "config", "--global", "core.hooksPath"],
+                       capture_output=True, text=True, check=False).stdout.strip()
+if not hooks:
+    warn("global core.hooksPath is unset")
+elif not Path(os.path.expanduser(hooks)).is_dir():
+    fail(f"core.hooksPath points at a missing directory: {hooks}")
+else:
+    ok(f"global hooks path: {hooks}")
+    repo = subprocess.run(["git", "rev-parse", "--show-toplevel"],
+                          capture_output=True, text=True, check=False).stdout.strip()
+    if repo:
+        local = Path(repo) / ".git" / "hooks"
+        executable = [p for p in local.glob("*")
+                      if p.is_file() and os.access(p, os.X_OK) and not p.name.endswith(".sample")] if local.is_dir() else []
+        if executable:
+            ok(f"current repo has local hook(s): {', '.join(p.name for p in executable)}")
+        else:
+            warn("current repo has no executable local hooks to chain")
+
+plist = Path.home() / "Library" / "LaunchAgents" / "sh.omp.agents-retention.plist"
+if plist.is_file():
+    ok("retention LaunchAgent is installed")
+else:
+    warn("retention LaunchAgent is not installed (human-owned)")
+
+agent_md = sorted((Path.home() / ".omp" / "agent").glob("*.md")) if (Path.home() / ".omp" / "agent").is_dir() else []
+if not agent_md:
+    ok("no ~/.omp/agent/*.md files require locking")
+else:
+    unlocked = [str(p) for p in agent_md if immutable(p) is not True]
+    if unlocked:
+        warn("unlocked agent markdown: " + ", ".join(unlocked))
+    else:
+        ok(f"{len(agent_md)} agent markdown file(s) locked")
+
+print("")
+if fails:
+    print(f"  {len(fails)} FAIL, {len(warns)} WARN")
+    sys.exit(1)
+print(f"  OK with {len(warns)} warning(s)" if warns else "  OK")
+sys.exit(0)

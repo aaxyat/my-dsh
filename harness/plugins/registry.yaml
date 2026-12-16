@@ -1,0 +1,38 @@
+# Third-party DSH plugins installed in the live desktop profile.
+# Never vendored: versions are pinned in harness/profile/desktop/package.json,
+# the transitive tree in pnpm-lock.yaml, and reinstalled from npm by
+# `./bin/dsh apply --with-plugins`. Keep this file in sync with
+# harness/manifest.json `plugins`.
+
+registry:
+  dsh-compaction-manager:
+    version: "0.4.0"
+    source: npm
+    profile: desktop
+    license: MIT
+    upstream: https://github.com/RickT34/dsh-compaction-manager
+    purpose: Model-free compaction pipeline for old tool output, with restore_context recall.
+    config: cordis.patch.yml id compaction-manager (pipeline: reloadable, delegated, other, trim)
+
+  dsh-free-search:
+    version: "1.2.2"
+    source: npm
+    profile: desktop
+    license: MIT
+    upstream: https://github.com/DDDMUC/dsh-free-search
+    purpose: Keyless web search and research providers with fallback, fetch and platform/domain search tools.
+    config: cordis.patch.yml id web-search-free (provider auto, bingMarket zh-CN, no extra engines disabled)
+    credentials: none required; optional provider API keys are not stored in this repo
+
+  dsh-opencode-go:
+    version: "0.6.3"
+    source: npm
+    profile: desktop
+    license: MIT
+    upstream: https://github.com/Duskriver/dsh-opencode-go
+    purpose: OpenCode Go/Free model provider, multi-account quota UI and settings.
+    config: cordis.patch.yml ids opencode-go and agent-default-model
+    credentials: apiKeyEnv OPENCODE_API_KEY (account Main); value lives outside this repo
+
+personal: []
+mcp: []

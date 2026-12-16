@@ -1,0 +1,4 @@
+# MCP server inventory for the captured DSH profiles.
+# MCP rows live in a profile's cordis.patch.yml (or a bundle patch) and are
+# read when DSH starts. The live machine has no custom MCP servers configured.
+servers: []
