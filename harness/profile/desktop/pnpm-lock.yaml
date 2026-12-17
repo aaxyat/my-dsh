@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      '@local/secure-input':
+        specifier: link:/Users/aaxyat/Documents/Projects/my-dsh/harness/plugins/secure-input
+        version: link:../../../Documents/Projects/my-dsh/harness/plugins/secure-input
       dsh-compaction-manager:
         specifier: 0.4.0
         version: 0.4.0
@@ -17,6 +20,9 @@ importers:
       dsh-opencode-go:
         specifier: 0.6.3
         version: 0.6.3
+      dsh-theme:
+        specifier: 1.0.1
+        version: 1.0.1
 
 packages:
 
@@ -201,6 +207,9 @@ packages:
       '@deepseek-ai/dsh-typert-registry':
         optional: true
 
+  dsh-theme@1.0.1:
+    resolution: {integrity: sha512-evI9uezpUkDB24ApoxtnslsToCWpFOrDncBC1/VFG0RpEMBwsFXif5aUrjMf8gEfXaJZrbRvYcp/O9PhRyIBRg==}
+
   json-schema-to-ts@3.1.1:
     resolution: {integrity: sha512-+DWg8jCJG2TEnpy7kOm/7/AxaYoaRbjVB4LFZLySZlWn8exGs3A4OLJR966cVvU26N7X9TWxl+Jsw7dzAqKT6g==}
     engines: {node: '>=16'}
@@ -312,6 +321,8 @@ snapshots:
       - '@smithy/signature-v4'
       - ws
       - zod
+
+  dsh-theme@1.0.1: {}
 
   json-schema-to-ts@3.1.1:
     dependencies:

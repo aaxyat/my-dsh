@@ -48,6 +48,8 @@ Current desktop bundles beyond the shipped `@deepseek-ai/*` layers:
 | `dsh-free-search` | `1.2.2` | keyless web search/research tools and fetch provider |
 | `dsh-opencode-go` | `0.6.3` | OpenCode Go/Free provider, accounts, quota UI; configured by `opencode-go` and `agent-default-model` |
 | `dsh-compaction-manager` | `0.4.0` | model-free compaction pipeline (configured by `compaction-manager`) |
+| `dsh-theme` | `1.0.1` | zero-dependency theme-pack Client plugin |
+| `@local/secure-input` | `link:harness/plugins/secure-input` | personal compact masked secret dialog and Host-side broker (`secure_input` tool + `shell.overlay` UI); one-time send by default, optional 10-minute remember checkbox |
 
 The `web` profile currently has no extra dependencies and the shipped empty patch.
 
@@ -58,6 +60,8 @@ The desktop patch references an API key by **environment-variable name only**:
 - `opencode-go.config.accounts[0].apiKeyEnv: OPENCODE_API_KEY` (account `Main`)
 
 DSH stores the actual secret in `~/.dsh/.credentials.yaml` (for example under `refs:`) or reads it from the process environment. This repository records only the name `OPENCODE_API_KEY` in `.env.example` and the generated inventory. `NINEROUTER_API_KEY` is referenced only by the optional `agents/bin/dsh-set-9router-key.py` utility, not by the captured profile.
+
+The personal [`@local/secure-input`](../harness/plugins/secure-input/README.md) bundle is a separate, ephemeral channel for secrets requested during a session. By default the user enters a value once and the Host performs one HTTP send or command, then overwrites the in-memory buffer. An unchecked-by-default checkbox opts into remembering it in DSH Host memory for 10 minutes, scoped to the requesting Session. Nothing is written to `.credentials.yaml` or the repository. It is a Host-side broker, not a persistent credential store; see [docs/secure-input.md](secure-input.md) for its guarantees and limits.
 
 ## 4. Skills
 
@@ -71,7 +75,7 @@ Three sources populate `~/.agents/skills` on this machine:
 
 ## 5. MCP servers
 
-No custom MCP servers are configured in either captured profile (`harness/mcp/servers.yaml` is empty). MCP rows would live in `cordis.patch.yml` or a bundle patch and load at startup. The tools visible in a session come from DSH's bundled tool plugins and the three installed npm bundles above.
+No custom MCP servers are configured in either captured profile (`harness/mcp/servers.yaml` is empty). MCP rows would live in `cordis.patch.yml` or a bundle patch and load at startup. The tools visible in a session come from DSH's bundled tool plugins, the four installed npm bundles and the personal `@local/secure-input` bundle.
 
 ## 6. Helper workspace
 

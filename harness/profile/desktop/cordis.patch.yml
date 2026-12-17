@@ -119,3 +119,8 @@
         method: trim-head-tail
         enabled: true
         options: {}
+- id: web
+  name: "@deepseek-ai/dsh-web"
+  config:
+    fetchProvider: fs-quality-fetch
+    searchProvider: ddg

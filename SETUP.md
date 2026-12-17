@@ -10,9 +10,9 @@ Replicate this DeepSeek Harness setup on a fresh macOS machine.
 |---|---|
 | Source of truth | This repository. Live files under `~/.dsh`, `~/.agents` and `~/Documents/Agents` are deployment targets. |
 | Captured DSH | DeepSeek Harness Desktop `0.3.0-rc.2`, macOS arm64, profiles `desktop` (primary) and `web` (shipped default). |
-| Captured plugins | `dsh-compaction-manager@0.4.0`, `dsh-free-search@1.2.2`, `dsh-opencode-go@0.6.3` from npm (desktop profile only). |
+| Captured plugins | npm: `dsh-compaction-manager@0.4.0`, `dsh-free-search@1.2.2`, `dsh-opencode-go@0.6.3`, `dsh-theme@1.0.1`; personal link: `@local/secure-input@2.0.0` from `harness/plugins/secure-input/` (desktop profile only). |
 | Captured skills | Personal: `affinity-design`, `orca-cli`, `orca-computer-use`. Pinned packs: `mattpocock` (20), `anthropic` (7), `cursor` (16) = 43 linked skills. |
-| MCP servers | None configured. No personal (`link:`) plugins. |
+| MCP servers | None configured. |
 | Helper workspace | `~/Documents/Agents`, 10 helpers from `agents/bin/`, provisioned by `tools/provision_agents.py`. |
 | Global rule copies | `harness/instructions/` are reference only; not linked into `~/.agents` and not auto-loaded. |
 | Credential referenced by profile | `OPENCODE_API_KEY` (account `Main`, `apiKeyEnv`). Actual value is never in this repo. |
@@ -65,7 +65,9 @@ What `apply --with-plugins` does:
 1. Copies the captured desktop and web profile files into `~/.dsh/profiles/`. Creates a missing generated `cordis.yml` skeleton for each profile.
 2. Links the three personal skills into `~/.agents/skills/`.
 3. Clones/checks out the three pinned skill packs into `~/Documents/Agents/tools/skill-packs/` and links their 43 selected skills into `~/.agents/skills/`. Existing links owned by other tools are left alone; collisions are refused.
-4. Runs `pnpm install --frozen-lockfile` in the desktop profile to install the three npm plugins at the exact lockfile versions.
+4. Runs `pnpm install --frozen-lockfile` in the desktop profile to install the four npm plugins at the exact lockfile versions and the `@local/secure-input` link dependency.
+
+The captured `@local/secure-input` dependency is a `link:` to the originating Mac's absolute checkout path. If the target checkout is at a different path or username, reinstall the local bundle from `harness/plugins/secure-input/` with DSH's plugin manager (Plugins > Add plugin) and capture the resulting profile, rather than relying on the captured absolute link. The plugin's runtime behavior and tests do not depend on that path.
 
 On a freshly launched app, the stock preference/package files may differ from the captured ones. `apply` reports those as `CONFLICT`. Read `./bin/dsh apply --dry-run`; if the differing files are just the fresh-install defaults, run `./bin/dsh apply --force --with-plugins`. `--force` first backs up replaced files under `~/.dsh/backups/my-dsh-<timestamp>/`. On a machine already matching this repo, no conflict appears and `applied: 0 change(s)` is expected.
 
@@ -90,7 +92,7 @@ Quit DSH completely and reopen it so plugins load. Then run:
 ~/Documents/Agents/bin/preflight
 ```
 
-Expected from `doctor`: version `0.3.0-rc.2`, all seven captured profile files `in sync`, three desktop plugins reported `ok`, `43 linked, 0 stale, 0 missing`, workspace helpers installed, credential store present with `OPENCODE_API_KEY`. The temporary-HOME smoke test on the originating Mac installed all plugins successfully; its only warning was the intentionally absent credential store. `preflight` may report host-level warnings (SSH multiplexing, gitleaks/hooks, retention LaunchAgent, workspace PATH, unlocked agent Markdown); see `docs/host-readiness.md`.
+Expected from `doctor`: version `0.3.0-rc.2`, all seven captured profile files `in sync`, four desktop npm plugins reported `ok`, `@local/secure-input` reported `ok` as a local link, `43 linked, 0 stale, 0 missing`, workspace helpers installed, credential store present with `OPENCODE_API_KEY`. The earlier temporary-HOME smoke test predates the personal bundle; the current linked bundle was installed and exercised live on the originating Mac. If another tool has since replaced the skill-pack links, `doctor` reports that host drift without touching those links. `preflight` may report host-level warnings (SSH multiplexing, gitleaks/hooks, retention LaunchAgent, workspace PATH, unlocked agent Markdown); see `docs/host-readiness.md`.
 
 Optional offline checks:
 

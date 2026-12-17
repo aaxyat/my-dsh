@@ -4,15 +4,16 @@ Personal, portable source of truth for my [DeepSeek Harness](https://github.com/
 
 This repository is configuration and small harness tooling, not the DSH application itself.
 
-## Current snapshot (2026-12-16)
+## Current snapshot (2026-12-17)
 
 | Surface | Captured state |
 |---|---|
 | DSH | `0.3.0-rc.2` on macOS (arm64) |
 | Profiles | `desktop` (primary) and `web` (shipped default, no extra plugins) |
 | Provider / default model | `dsh-opencode-go` / `deepseek-v4.1-flash`, reasoning effort `max` (see the captured patch for the live value) |
-| Third-party plugins | `dsh-compaction-manager@0.4.0`, `dsh-free-search@1.2.2`, `dsh-opencode-go@0.6.3` |
-| Personal plugins / MCP servers | none configured |
+| Third-party plugins | `dsh-compaction-manager@0.4.0`, `dsh-free-search@1.2.2`, `dsh-opencode-go@0.6.3`, `dsh-theme@1.0.1` |
+| Personal plugins / MCP servers | `@local/secure-input@2.0.0` (linked from `harness/plugins/secure-input/`); no MCP servers |
+| Published artifacts | GitHub `aaxyat/dsh_secret_Input`; npm `dsh-secret-input@2.0.0` (MIT) |
 | Credentials referenced by config | `OPENCODE_API_KEY` via `apiKeyEnv`; value stays outside this repo |
 | Skill packs | 3 pinned packs, 43 linked third-party skills (`mattpocock`, `anthropic`, `cursor`) |
 | Personal skills | 3 real directories captured: `affinity-design`, `orca-cli`, `orca-computer-use` |
@@ -80,7 +81,7 @@ agents/                     helper workspace source (scripts + README)
 harness/manifest.json       declared captured artifacts and plugin pins
 harness/profile/desktop/    exact cordis.patch.yml, package.json, lockfile, pnpm workspace
 harness/profile/web/        exact default web profile files
-harness/plugins/            third-party plugin registry (npm, not vendored)
+harness/plugins/            third-party registry + personal secure-input bundle
 harness/skills/             personal skills + pinned third-party packs.json
 harness/mcp/servers.yaml    MCP server inventory (currently empty)
 harness/instructions/       legacy global rule reference copies (currently not deployed)
@@ -100,6 +101,7 @@ docs/                       architecture, workflow, secrets, troubleshooting, AD
 - [docs/architecture.md](docs/architecture.md) — how DSH loads profiles, plugins and skills
 - [docs/workflow.md](docs/workflow.md) — change lifecycle and common recipes
 - [docs/secrets.md](docs/secrets.md) — credential rules and rotation
+- [docs/secure-input.md](docs/secure-input.md) — masked secret dialog, 10-minute leases and host-side use
 - [docs/troubleshooting.md](docs/troubleshooting.md) — common failures
 - [docs/host-readiness.md](docs/host-readiness.md) — current host notes and warnings
 - [docs/decisions/README.md](docs/decisions/README.md) — architecture decisions
@@ -108,4 +110,4 @@ docs/                       architecture, workflow, secrets, troubleshooting, AD
 
 ## License
 
-Personal configuration published for portability; no reuse license is granted unless a `LICENSE` file is added.
+Personal configuration published for portability; no reuse license is granted for the repository configuration, except the MIT-licensed plugin under [`harness/plugins/secure-input/`](harness/plugins/secure-input/LICENSE).

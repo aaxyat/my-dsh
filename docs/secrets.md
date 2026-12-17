@@ -29,6 +29,10 @@ This repository is public and must never contain secret values.
 
 4. `dsh-free-search` works without API keys by default. If optional search keys are added later, keep them in DSH's credential UI or environment and update `.env.example` with names only.
 
+## Interactive secrets (`secure_input`)
+
+For API keys, passwords and private keys requested by an agent during a session, use the [`secure_input`](secure-input.md) tool's compact masked dialog. The default is one-time: the Host performs the requested HTTP header send or command once and overwrites the in-memory buffer. An unchecked-by-default **Remember for 10 minutes** checkbox opts into keeping the value in Host memory, scoped to the requesting Session; the agent gets only receipts/status and redacted output. Do not paste a real secret into chat, a tool argument, a command argument or a file in the repository. Remembered HTTP use is limited to origins approved at entry; each command using a remembered value still requires approval. This is ephemeral and is not a replacement for DSH's own credential store or an OS keychain.
+
 ## If a secret is exposed
 
 Treat it as compromised: revoke/rotate it at the provider first, then remove it from the working tree and history (history rewrite/`git push --force` is a separate destructive decision for the owner). Never commit a replacement secret into this repository.

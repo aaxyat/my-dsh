@@ -34,5 +34,22 @@ registry:
     config: cordis.patch.yml ids opencode-go and agent-default-model
     credentials: apiKeyEnv OPENCODE_API_KEY (account Main); value lives outside this repo
 
-personal: []
+  dsh-theme:
+    version: "1.0.1"
+    source: npm
+    profile: desktop
+    license: Apache-2.0
+    upstream: https://github.com/mux9056-bot/dsh-theme
+    purpose: 30-theme pack delivered as a zero-dependency DSH client plugin.
+    config: none in cordis.patch.yml (bundle selected in package.json)
+
+personal:
+  "@local/secure-input":
+    version: "2.0.0"
+    source: link:harness/plugins/secure-input
+    profile: desktop
+    license: MIT
+    upstream: https://github.com/aaxyat/dsh_secret_Input
+    purpose: Compact masked secret dialog and host-side broker for API keys, passwords and private keys; one-time send and delete by default, optional 10-minute session-scoped in-memory remember checkbox; no persistence.
+    config: none; bundle patch inserts id secure-input
 mcp: []

@@ -2,9 +2,11 @@
   "name": "dsh-profile-desktop",
   "private": true,
   "dependencies": {
+    "@local/secure-input": "link:/Users/aaxyat/Documents/Projects/my-dsh/harness/plugins/secure-input",
     "dsh-compaction-manager": "0.4.0",
     "dsh-free-search": "1.2.2",
-    "dsh-opencode-go": "0.6.3"
+    "dsh-opencode-go": "0.6.3",
+    "dsh-theme": "1.0.1"
   },
   "dsh": {
     "profile": {
@@ -18,7 +20,9 @@
         "@deepseek-ai/dsh-client-ui-connectors",
         "dsh-free-search",
         "dsh-opencode-go",
-        "dsh-compaction-manager"
+        "dsh-compaction-manager",
+        "dsh-theme",
+        "@local/secure-input"
       ]
     }
   }

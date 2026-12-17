@@ -1,13 +1,13 @@
 {
   "schema": 1,
   "generatedBy": "bin/dsh capture",
-  "capturedAt": "2026-12-16T04:40:47Z",
+  "capturedAt": "2026-12-17T09:20:03Z",
   "host": {
     "system": "Darwin",
     "release": "27.2.0",
     "arch": "arm64",
     "model": "Mac16,1",
-    "python": "3.15.2"
+    "python": "3.12.14"
   },
   "dsh": {
     "version": "0.3.0-rc.2",
@@ -24,12 +24,16 @@
           "@deepseek-ai/dsh-client-ui-connectors",
           "dsh-free-search",
           "dsh-opencode-go",
-          "dsh-compaction-manager"
+          "dsh-compaction-manager",
+          "dsh-theme",
+          "@local/secure-input"
         ],
         "dependencies": {
+          "@local/secure-input": "link:/Users/aaxyat/Documents/Projects/my-dsh/harness/plugins/secure-input",
           "dsh-compaction-manager": "0.4.0",
           "dsh-free-search": "1.2.2",
-          "dsh-opencode-go": "0.6.3"
+          "dsh-opencode-go": "0.6.3",
+          "dsh-theme": "1.0.1"
         }
       },
       "web": {
@@ -44,7 +48,13 @@
     "agentsHome": "~/.agents",
     "app": "/Applications/DeepSeek Harness.app"
   },
-  "runtime": null,
+  "runtime": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "node": "24.22.3",
+    "pnpm": "11.28.5",
+    "python": "3.12.14"
+  },
   "profiles": {
     "desktop": {
       "bundles": [
@@ -57,12 +67,16 @@
         "@deepseek-ai/dsh-client-ui-connectors",
         "dsh-free-search",
         "dsh-opencode-go",
-        "dsh-compaction-manager"
+        "dsh-compaction-manager",
+        "dsh-theme",
+        "@local/secure-input"
       ],
       "dependencies": {
+        "@local/secure-input": "link:/Users/aaxyat/Documents/Projects/my-dsh/harness/plugins/secure-input",
         "dsh-compaction-manager": "0.4.0",
         "dsh-free-search": "1.2.2",
-        "dsh-opencode-go": "0.6.3"
+        "dsh-opencode-go": "0.6.3",
+        "dsh-theme": "1.0.1"
       }
     },
     "web": {
@@ -84,19 +98,25 @@
       "@deepseek-ai/dsh-client-ui-connectors",
       "dsh-free-search",
       "dsh-opencode-go",
-      "dsh-compaction-manager"
+      "dsh-compaction-manager",
+      "dsh-theme",
+      "@local/secure-input"
     ],
     "dependencies": {
+      "@local/secure-input": "link:/Users/aaxyat/Documents/Projects/my-dsh/harness/plugins/secure-input",
       "dsh-compaction-manager": "0.4.0",
       "dsh-free-search": "1.2.2",
-      "dsh-opencode-go": "0.6.3"
+      "dsh-opencode-go": "0.6.3",
+      "dsh-theme": "1.0.1"
     }
   },
   "plugins": {
     "installedDependencies": [
+      "@local/secure-input",
       "dsh-compaction-manager",
       "dsh-free-search",
-      "dsh-opencode-go"
+      "dsh-opencode-go",
+      "dsh-theme"
     ],
     "declared": [
       {
@@ -131,13 +151,44 @@
         "declared": "0.6.3",
         "selected": true,
         "installedVersion": "0.6.3"
+      },
+      {
+        "id": "dsh-theme",
+        "package": "dsh-theme",
+        "enabled": true,
+        "install": "npm",
+        "profile": "desktop",
+        "version": "1.0.1",
+        "declared": "1.0.1",
+        "selected": true,
+        "installedVersion": "1.0.1"
+      },
+      {
+        "id": "secure-input",
+        "package": "@local/secure-input",
+        "enabled": true,
+        "install": "link",
+        "profile": "desktop",
+        "installed": true,
+        "deployed": true
       }
     ],
-    "personal": [],
+    "personal": [
+      {
+        "id": "secure-input",
+        "package": "@local/secure-input",
+        "enabled": true,
+        "install": "link",
+        "profile": "desktop",
+        "installed": true,
+        "deployed": true
+      }
+    ],
     "thirdParty": [
       "dsh-compaction-manager",
       "dsh-free-search",
-      "dsh-opencode-go"
+      "dsh-opencode-go",
+      "dsh-theme"
     ]
   },
   "skills": {
@@ -185,20 +236,20 @@
   },
   "managedFiles": {
     "harness/profile/desktop/cordis.patch.yml": {
-      "sha256": "a4f766eb1b7b8cd24ec45c0ec008fa783f0aecff7768fbdfacf36509b7d64088",
-      "bytes": 2947
+      "sha256": "6499a09d7c6b576f18225c31c29705b695545555ad2dc4e6be26dbafb0f693cd",
+      "bytes": 3058
     },
     "harness/profile/desktop/package.json": {
-      "sha256": "8fb5571355b5af05ef0ada60d3e1032ebb46e4534411bc1cecf4003cc7941fc6",
-      "bytes": 663
+      "sha256": "a381f00ee1b176cedc38c825e1ba286ecfc66452a4346a719a52da584983caa4",
+      "bytes": 845
     },
     "harness/profile/desktop/pnpm-workspace.yaml": {
       "sha256": "ae7c5b68e2f157528e62885804e69e88583897b775e03c86fcbe52feaf498aba",
       "bytes": 61
     },
     "harness/profile/desktop/pnpm-lock.yaml": {
-      "sha256": "e94d1a1cf224ea7903c176a72b2b0263e46d1d9ed11c2a216c2b802dca1d01c8",
-      "bytes": 11038
+      "sha256": "ffe3b9a76f820fa7480257f30759f115928142589e3cb727fa171deef8c158d0",
+      "bytes": 11479
     },
     "harness/profile/web/cordis.patch.yml": {
       "sha256": "ef189a8c27db6d63930aa3046a3040482e952eafcb7487c644d508e8d461f027",

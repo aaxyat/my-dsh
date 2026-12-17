@@ -1820,6 +1820,7 @@ def cmd_doctor(_args) -> int:
         bundles = ((package.get("dsh") or {}).get("profile") or {}).get("bundles") or []
         live_profile = profile_dir(manifest, profile)
         for name, spec in sorted(dependencies.items()):
+            is_link = isinstance(spec, str) and spec.startswith("link:")
             installed_path = live_profile / "node_modules" / name / "package.json"
             installed_version = ""
             if installed_path.is_file():
@@ -1830,6 +1831,11 @@ def cmd_doctor(_args) -> int:
             if not installed_version:
                 print(f"  plugin    {profile}/{name}@{spec}: NOT INSTALLED — run ./bin/dsh apply --with-plugins")
                 warn(f"{name} is not installed in profile {profile}")
+            elif is_link and name not in bundles:
+                print(f"  plugin    {profile}/{name}@{installed_version} (local link): installed but not selected")
+                warn(f"{name} is not in dsh.profile.bundles for profile {profile}")
+            elif is_link:
+                print(f"  plugin    {profile}/{name}@{installed_version} (local link): ok")
             elif installed_version != spec:
                 print(f"  plugin    {profile}/{name}: installed {installed_version}, repo pins {spec}")
                 warn(f"{name} in profile {profile} is at {installed_version}, expected {spec}")
